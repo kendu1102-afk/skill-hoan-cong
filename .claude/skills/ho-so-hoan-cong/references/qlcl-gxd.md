@@ -88,6 +88,15 @@ mọi phần khác (VBA, nút bấm, chú thích, định dạng có điều ki�
 - `cot`: ghi thêm cột bất kỳ - theo tên vùng (`YKKHAC`) hoặc chữ cột có `$` (`$AU`).
 - `khoi_luong` có thể là số hoặc công thức diễn giải (`=0.3*8*0.5`) - nên dùng diễn giải từ dự toán
   để truy được nguồn.
+- `qlcl_khung.py` dựng HM/GD theo cây nhóm dự toán (dự toán GXD: `*`, `I`, `II.1`, nhóm con như
+  "Thân rãnh"), bỏ khối lượng 0 và nhóm vận chuyển / đảm bảo giao thông, gộp công tác phụ (phá
+  dỡ, khoan lỗ, đào thủ công 5%...) vào biên bản chính, đưa vật tư mua sẵn (mã TT) vào `_vat_tu`.
+  Mã HSNT tự thêm tiền tố nhóm cha khi nhóm con trùng tên. Quy tắc nằm ở `assets/qlcl-anh-xa.json`.
+- Khi bản vẽ chỉ đủ số liệu cho một đoạn: tách biên bản thành đợt có số liệu (`dot`: 1, khối lượng
+  bằng công thức diễn giải từ bản vẽ) và phần còn lại (khối lượng = dự toán − đợt 1), ghi rõ
+  "chờ tách theo THKL" - không tự chia khối lượng.
+- Sheet `Danh muc NT vat lieu` của template chỉ có ~23 dòng: hết chỗ thì bớt dòng lấy mẫu hoặc nhờ
+  người dùng chèn dòng trong Excel.
 - Một biên bản có thể gồm nhiều công tác dự toán (ví dụ lề gia cố: đào móng + đá dăm + bạt dứa là
   các dòng CV của một biên bản "Móng gia cố lề"). `qlcl_khung.py` sinh mỗi công tác một biên bản;
   gộp lại theo trình tự thi công và theo cách người dùng làm.
@@ -118,6 +127,8 @@ mọi phần khác (VBA, nút bấm, chú thích, định dạng có điều ki�
   công thức hay giá trị cũ từ khối mẫu. Chỉ điền khi người dùng đưa sổ đo / kết quả; nếu không để
   trống và báo trong `_bao-cao.json`.
 - `dong_dau_du_lieu`: ghi đè khi tự nhận dòng số liệu đầu tiên sai.
+- Công thức hằng số trong khối mẫu (`=190.02`) là số liệu công trình cũ - không được chép; chỉ giữ
+  công thức có tham chiếu ô.
 - Vùng ảnh trắc ngang của khối mẫu (ô gộp lớn) được giữ chỗ nhưng ảnh không được chép.
 - Tiêu đề khối nên kèm lý trình (giống cách người dùng đặt) để lần sau skill nhận ra đây là khối của
   công trình và dọn đúng.

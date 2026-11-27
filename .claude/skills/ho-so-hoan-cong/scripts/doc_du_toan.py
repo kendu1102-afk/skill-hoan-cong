@@ -25,6 +25,9 @@ MAU_COT = {
 }
 
 
+MA_NHOM = re.compile(r"^(HM|THM|T?\*|[IVXLC]+(\.\d+)*|T[IVXLC]+(\.\d+)*)$")
+
+
 def so(v):
     if isinstance(v, bool):
         return None
@@ -69,9 +72,20 @@ def doc_sheet(ws, ws_ct):
         return None
     dong_td, cot = kq
     cong_tac, hang_muc, hien, thieu_gt = [], "", None, 0
+    nhom, co_ma_nhom, khong_kl = {}, False, []  # cây nhóm kiểu Dự toán GXD: HM, *, I, II.1 ... và nhóm con không mã
 
     def o(r, vai):
         return ws.cell(r, cot[vai]).value if vai in cot else None
+
+    def ma_nhom(r):
+        for c in range(1, cot["ten"]):
+            v = ws.cell(r, c).value
+            if isinstance(v, str) and MA_NHOM.match(v.strip()):
+                return v.strip()
+        return None
+
+    def co_so_sau_ten(r):
+        return any(isinstance(ws.cell(r, c).value, (int, float)) for c in range(cot["ten"] + 1, min(ws.max_column, 40) + 1))
 
     for r in range(dong_td + 1, ws.max_row + 1):
         ten = o(r, "ten")
@@ -85,6 +99,22 @@ def doc_sheet(ws, ws_ct):
         ):
             continue  # dòng đánh số cột (1) (2) (3)...
         co_ct = ws_ct is not None and isinstance(ws_ct.cell(r, cot["khoi_luong"]).value, str)
+        mn = None if (dv and str(dv).strip()) else ma_nhom(r)
+        if mn:
+            co_ma_nhom = True
+            if mn.upper().startswith("T"):  # dòng tổng: T*, THM
+                hien = None
+                continue
+            cap = 0 if mn.upper() == "HM" else 1 if mn == "*" else 2 + mn.count(".")
+            nhom = {k: v for k, v in nhom.items() if k < cap}
+            nhom[cap] = re.sub(r"^(Hạng mục|Tổng):\s*", "", ten)
+            hang_muc, hien = ten, None
+            continue
+        if co_ma_nhom and not (dv and str(dv).strip()) and not co_so_sau_ten(r):
+            nhom = {k: v for k, v in nhom.items() if k < 9}
+            nhom[9] = ten  # nhóm con không mã, ví dụ "Thân rãnh", "Tấm đan đúc sẵn"
+            hang_muc, hien = ten, None
+            continue
         if dv and str(dv).strip() and (kl is not None or co_ct):
             if kl is None:
                 thieu_gt += 1
@@ -96,9 +126,13 @@ def doc_sheet(ws, ws_ct):
                 "don_vi": str(dv).strip(),
                 "khoi_luong": round(kl, 4) if kl is not None else None,
                 "hang_muc": hang_muc,
+                "nhom": [nhom[k] for k in sorted(nhom)],
                 "dien_giai": [],
             }
             cong_tac.append(hien)
+        elif dv and str(dv).strip():
+            khong_kl.append(f"dòng {r}: {ten}")  # có đơn vị nhưng không có khối lượng
+            hien = None
         elif stt not in (None, "") or (mh in (None, "") and ten.isupper()):
             hang_muc, hien = ten, None  # dòng nhóm / hạng mục
         elif hien is not None and len(hien["dien_giai"]) < 40:
@@ -114,6 +148,7 @@ def doc_sheet(ws, ws_ct):
         "dong_tieu_de": dong_td,
         "so_cong_tac": len(cong_tac),
         "thieu_gia_tri_cong_thuc": thieu_gt,
+        "khong_khoi_luong": khong_kl,
         "cong_tac": cong_tac,
     }
 

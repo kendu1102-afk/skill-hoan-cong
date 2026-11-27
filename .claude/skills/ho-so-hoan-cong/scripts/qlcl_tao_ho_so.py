@@ -58,6 +58,8 @@ def chup_khoi(sh, k, cot_max=60):
 def ghi_o_mau(sh, cot, dong_dich, kieu, v, dong_goc, bc, ten_khoi):
     """Sao một ô của khối mẫu sang dòng đích (dịch công thức; bỏ công thức ngẫu nhiên)."""
     ref = f"{col_chu(cot)}{dong_dich}"
+    if isinstance(v, str) and v.startswith("=") and not re.search(r"\$?[A-Z]{1,3}\$?\d+|[A-Z_]{3,}", v[1:]):
+        v = None  # công thức hằng số (=190.02) là số liệu của công trình cũ, không phải phép tính
     if isinstance(v, str) and v.startswith("="):
         if la_cong_thuc_ngau_nhien(v):
             bc.da_xoa_ngau_nhien.append(f"{sh.ten}!{ref} ({ten_khoi})")
@@ -404,7 +406,7 @@ def main():
     if not a.out.lower().endswith(Path(duong_mau).suffix.lower()):
         sys.exit(f"File kết quả phải cùng đuôi với template ({Path(duong_mau).suffix}) để giữ macro.")
     goi, bc = Goi(duong_mau), BaoCao()
-    con_cho = sorted(set(re.findall(r"<[^<>]{1,40}>", str({k: v for k, v in kh.items() if not k.startswith("_")}))))
+    con_cho = sorted(set(re.findall(r"<[^<>=\d\s][^<>=]{0,40}>", str({k: v for k, v in kh.items() if not k.startswith("_")}))))
     if con_cho:
         bc.cb(f"Kế hoạch còn chỗ chưa điền: {', '.join(con_cho)}")
     try:

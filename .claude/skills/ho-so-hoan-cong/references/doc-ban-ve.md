@@ -11,6 +11,31 @@
   đang lập hồ sơ. Không cần đọc cả bộ trong một lượt.
 - DWG không đọc được - đề nghị người dùng xuất PDF (hoặc DXF).
 
+## Bản vẽ scan (không có lớp chữ)
+
+Hồ sơ thiết kế đã ký đóng dấu thường là scan - `pdfplumber` trả về chữ rỗng. Cách làm đã dùng được:
+
+1. `pdftoppm -r 40` cả bộ rồi ghép 12 trang/ảnh để lập mục lục (bìa, điển hình, bình đồ duỗi
+   thẳng, bình đồ, trắc dọc, trắc ngang, chi tiết công trình) - không đọc từng trang to.
+2. Bình đồ duỗi thẳng (200-400 dpi, cắt từng dải): lấy phạm vi lý trình và kích thước từng đoạn
+   kết cấu, rãnh, gia cố lề, vị trí cống. **Phóng to ô chú giải ký hiệu** và so với ô gạch của
+   từng đoạn trước khi gán loại kết cấu - các mẫu gạch rất giống nhau ở độ phân giải thấp.
+   Đối chiếu chéo với chữ ghi trên trắc ngang (ví dụ "Đào thay kết cấu").
+3. Trắc ngang (260 dpi): cắt từng mặt cắt, ghép phần tên cọc + hai dòng "Cao độ thiết kế /
+   Khoảng cách lẻ thiết kế" thành ảnh gọn 4 mặt cắt/ảnh để đọc nhanh. Ghi lại cọc nào chữ số đè
+   nhau / đọc không chắc và đưa vào ghi chú khối.
+4. Ghi nguồn từng số (file, trang) vào cột Ghi chú của khối để người dùng kiểm lại được.
+
+Khuyến nghị người dùng: PDF xuất thẳng từ AutoCAD (có lớp chữ) đọc tự động và chính xác hơn
+nhiều so với bản scan; bảng tổng hợp khối lượng chi tiết (THKL) cho khối lượng theo từng đoạn.
+
+## Cao độ từng lớp kết cấu
+
+Trắc ngang cho cao độ mặt hoàn thiện. Cao độ mặt/đáy từng lớp = cao độ hoàn thiện − chiều dày các
+lớp bên trên (lấy từ bản vẽ kết cấu điển hình). Template của người dùng đã có quy ước này trong khối
+mẫu "móng đá dăm": AE = CĐ mặt hoàn thiện, AF/AG/AH = chiều dày, R = AE−AF−AG−AH. Dùng đúng các
+cột đó thay vì tự trừ ra số - công thức để lại giúp giải trình nguồn gốc số liệu.
+
 ## Cần lấy gì
 
 | Nguồn trong bản vẽ | Dùng cho |

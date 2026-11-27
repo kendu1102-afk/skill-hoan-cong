@@ -23,16 +23,29 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from qlcl_chung import SHEET_CV, cot_theo_vung, rui_ro_mau, vung_du_lieu  # noqa: E402
-from xlsx_phau_thuat import Goi, col_chu, ngay_excel  # noqa: E402
+from xlsx_phau_thuat import Q, Goi, col_chu, ngay_excel  # noqa: E402
 
 
 def tinh_lai(duong_dan):
+    """Tính lại mọi công thức bằng LibreOffice trên một bản tạm đã xoá giá trị lưu sẵn
+    (LibreOffice không tự tính lại công thức còn giá trị cũ, Excel thì có)."""
     if not shutil.which("soffice"):
         return None
     tam = Path(tempfile.mkdtemp(prefix="qlcl_kt_"))
-    subprocess.run(["soffice", "--headless", "--convert-to", "xlsx", "--outdir", str(tam), str(duong_dan)],
-                   capture_output=True, timeout=600)
-    p = tam / (Path(duong_dan).stem + ".xlsx")
+    goi = Goi(duong_dan)
+    for ten in goi.ten_sheet:
+        sh = goi.sheet(ten)
+        for f in sh.root.iter(Q + "f"):
+            v = f.getparent().find(Q + "v")
+            if v is not None:
+                f.getparent().remove(v)
+                f.getparent().attrib.pop("t", None)
+        sh.da_sua = True
+    ban_tam = tam / ("tam_" + Path(duong_dan).name)
+    goi.luu(ban_tam)
+    subprocess.run(["soffice", "--headless", "--convert-to", "xlsx", "--outdir", str(tam), str(ban_tam)],
+                   capture_output=True, timeout=900)
+    p = tam / (ban_tam.stem + ".xlsx")
     return p if p.exists() else None
 
 
