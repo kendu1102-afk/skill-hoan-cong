@@ -10,6 +10,17 @@ dưỡng thường xuyên đường bộ từ **dự toán + bản vẽ**, theo 
   - `file-mau-minh-hoa.xlsx` - ví dụ thể hiện quy ước, không phải biểu mẫu chính thức.
   - `file-mau.xlsx` - file mẫu thật (khi có sẽ được ưu tiên dùng).
 
+## Hai chế độ
+
+- **Template QLCL GXD (.xlsm)** - chế độ chính: skill điền dữ liệu (danh mục nghiệm thu công việc,
+  vật liệu, khối số liệu cao độ / khối lượng / bảng kiểm tra / lấy mẫu, thông tin chung) vào bản sao
+  template, giữ nguyên macro và nút bấm; sau đó mở bằng Excel có phần mềm QLCL GXD để xuất/in biên
+  bản. Chi tiết: `.claude/skills/ho-so-hoan-cong/references/qlcl-gxd.md`.
+- **File mẫu tự thiết kế (.xlsx)** với sheet `TRINH_TU` và ô `{{trường}}`.
+
+Template thật của người dùng có họ tên, số hợp đồng nên **không** được đưa lên kho này
+(`assets/mau-rieng/` và `*.xlsm` bị .gitignore chặn).
+
 ## Cách dùng
 
 Gửi cho Claude file dự toán (Excel) và bản vẽ (PDF), yêu cầu "lập hồ sơ hoàn công". Kết quả là

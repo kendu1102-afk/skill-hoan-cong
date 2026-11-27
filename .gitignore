@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 ~$*
+# template riêng của người dùng (có họ tên, số hợp đồng) - không đưa lên kho công khai
+.claude/skills/ho-so-hoan-cong/assets/mau-rieng/
+*.xlsm

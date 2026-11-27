@@ -1,6 +1,6 @@
 ---
 name: ho-so-hoan-cong
-description: Lập hồ sơ hoàn công / hồ sơ quản lý chất lượng (QLCL) công trình cầu đường và bảo dưỡng thường xuyên đường bộ từ file dự toán + bản vẽ, dựa trên file mẫu của người dùng (trình tự nghiệm thu, biên bản nghiệm thu, phiếu kiểm tra, biên bản lấy mẫu, phiếu yêu cầu nghiệm thu). Dùng skill này bất cứ khi nào người dùng đưa dự toán, bản vẽ hoặc trình tự nghiệm thu và muốn làm hồ sơ hoàn công, hồ sơ nghiệm thu, hồ sơ QLCL, biên bản nghiệm thu công việc/vật liệu, biên bản lấy mẫu, phiếu kiểm tra, danh mục hồ sơ; khi họ muốn điền số liệu từ bản vẽ vào biên bản; và cả khi họ gửi file mẫu mới hoặc thêm biểu mẫu/bảng biểu để "cập nhật skill" - kể cả khi họ không nhắc tới chữ "skill".
+description: Lập hồ sơ hoàn công / hồ sơ quản lý chất lượng (QLCL) công trình cầu đường và bảo dưỡng thường xuyên đường bộ từ file dự toán + bản vẽ, dựa trên file mẫu của người dùng - đặc biệt là template phần mềm QLCL GXD (.xlsm có sheet "Danh muc NT cong viec", "BM Cao do"...) - gồm trình tự nghiệm thu, biên bản nghiệm thu, phiếu kiểm tra, biên bản lấy mẫu, phiếu yêu cầu nghiệm thu; cũng dùng để soát file QLCL có sẵn (RANDBETWEEN, #REF!, liên kết file ngoài, sai trình tự ngày). Dùng skill này bất cứ khi nào người dùng đưa dự toán, bản vẽ hoặc trình tự nghiệm thu và muốn làm hồ sơ hoàn công, hồ sơ nghiệm thu, hồ sơ QLCL, biên bản nghiệm thu công việc/vật liệu, biên bản lấy mẫu, phiếu kiểm tra, danh mục hồ sơ; khi họ muốn điền số liệu từ bản vẽ vào biên bản; và cả khi họ gửi file mẫu mới hoặc thêm biểu mẫu/bảng biểu để "cập nhật skill" - kể cả khi họ không nhắc tới chữ "skill".
 ---
 
 # Lập hồ sơ hoàn công từ dự toán + bản vẽ
@@ -26,11 +26,26 @@ Hồ sơ hoàn công ghi lại việc **đã thực sự xảy ra** ngoài hiệ
 - Thấy dự toán và bản vẽ lệch nhau (khối lượng, kích thước, lý trình) thì không tự chọn bên
   nào - ghi lại và báo người dùng; phát hiện sai khác là một phần công việc của họ.
 
+## Chọn chế độ
+
+- **Template QLCL GXD** (file .xlsm có sheet `Danh muc NT cong viec`) - chế độ chính của người dùng
+  này: phần mềm QLCL GXD in biên bản từ các sheet dữ liệu, nên skill điền dữ liệu vào **bản sao**
+  template rồi người dùng mở bằng Excel có QLCL GXD để xuất/in. Đọc `references/qlcl-gxd.md` và làm
+  theo quy trình ở đó (quét → đọc dự toán → lập khung → điền từ bản vẽ → sinh → soát). Mục "Quy trình"
+  bên dưới chỉ dành cho chế độ file mẫu tự thiết kế; nguyên tắc số liệu và phần báo cáo áp dụng cho cả hai.
+- **File mẫu tự thiết kế** (.xlsx có sheet `TRINH_TU` và ô `{{trường}}`): theo mục "Quy trình" bên dưới.
+- Người dùng chỉ đưa một file QLCL có sẵn và hỏi "soát / kiểm tra": chạy `qlcl_kiem_tra.py` và giải
+  thích từng loại lỗi (xem mục 6 của references/qlcl-gxd.md).
+
+Template của người dùng chứa họ tên, chức vụ, số hợp đồng thật. Lưu nó trong `assets/mau-rieng/`
+(đã bị .gitignore chặn) hoặc để người dùng tải lên mỗi lần; **không** commit vào kho công khai.
+Không bao giờ ghi đè file gốc của người dùng - luôn xuất ra file mới.
+
 ## Đầu vào
 
 | Thứ | Bắt buộc | Ghi chú |
 |---|---|---|
-| File mẫu (.xlsx) | Có | `assets/file-mau.xlsx` nếu đã lưu; nếu chưa có thì dùng `assets/file-mau-minh-hoa.xlsx` và **nói rõ** đang dùng mẫu minh họa |
+| File mẫu | Có | Template QLCL GXD (.xlsm) của người dùng; hoặc `assets/file-mau.xlsx` theo quy ước riêng; nếu không có gì thì dùng `assets/file-mau-minh-hoa.xlsx` và **nói rõ** đang dùng mẫu minh họa |
 | Dự toán (.xlsx/.xls/.xlsm) | Có | |
 | Bản vẽ (PDF; ảnh) | Nên có | DWG không đọc trực tiếp được - đề nghị xuất PDF |
 | Trình tự nghiệm thu | Tùy | Nếu người dùng đưa riêng thì ưu tiên hơn sheet TRINH_TU |
@@ -113,6 +128,11 @@ Gửi file Excel và nói ngắn gọn, bằng tiếng Việt:
 
 ## Cập nhật file mẫu (tính năng mở rộng của skill)
 
+Với template QLCL GXD: người dùng thêm một khối mẫu mới vào sheet BM (tiêu đề ở cột A, `END` ở dòng
+cuối) là skill dùng được ngay - `qlcl_quet.py` tự nhận. Loại công tác mới (công tác dự toán chưa
+khớp) thì thêm một quy tắc vào `assets/qlcl-anh-xa.json` (mã hiệu / từ khoá → nhóm tiêu chuẩn →
+khối kiểm tra → lấy mẫu) sau khi hỏi người dùng họ nghiệm thu loại đó thế nào; commit thay đổi.
+
 Skill không mã hóa cứng biểu mẫu nào - mọi thứ đọc từ file mẫu, nên "thêm tính năng" nghĩa là
 sửa file mẫu. Chi tiết quy ước ở `references/quy-uoc-file-mau.md`. Khi người dùng gửi file mẫu
 mới hoặc thêm bảng biểu:
@@ -134,4 +154,8 @@ mới hoặc thêm bảng biểu:
 - Bản vẽ scan mờ hoặc chữ nhỏ: đọc được nhưng dễ nhầm số - nêu rõ số liệu nào đọc không chắc.
 - Hình ảnh/logo và biểu đồ trong biểu mẫu không được sao sang sheet mới (giới hạn của openpyxl);
   công thức nằm bên dưới bảng nhân dòng không tự dịch vùng tham chiếu.
+- Chế độ QLCL GXD: không chạy được phần mềm QLCL GXD ở đây, nên chưa xem được biên bản in thật;
+  file đã được tính lại và kiểm tra bằng LibreOffice, nhưng người dùng cần mở bằng Excel + QLCL GXD
+  và in thử vài biên bản. Ảnh trắc ngang trong khối BM Cao do không được tạo - người dùng chèn ảnh.
+  Danh mục hết chỗ (quá dòng vàng) thì người dùng chèn thêm dòng trong Excel rồi chạy lại.
 - File `.xls` được chuyển tự động nếu máy có LibreOffice; không thì nhờ người dùng lưu `.xlsx`.
